@@ -80,7 +80,7 @@ function home(){
 }
 function library(){
  const filter=b=>b.title.toLowerCase().includes(query.trim().toLowerCase());
- return head('我的书架','paste','粘贴正文')+'<label class="search">'+icon('search',21)+'<input id="q" placeholder="搜索书名" value="'+esc(query)+'"></label><div id="matches">'+matches(filter)+'</div>'
+ return head('我的书架','paste','粘贴正文')+'<div class="actions">'+btn('import','导入文件','light')+btn('mergeShelf','合并书架散篇','light')+'</div>'+'<label class="search">'+icon('search',21)+'<input id="q" placeholder="搜索书名" value="'+esc(query)+'"></label><div id="matches">'+matches(filter)+'</div>'
 }
 function matches(fn){let own=recent().filter(b=>!b.demo&&fn(b)),sample=recent().filter(b=>b.demo&&fn(b));return '<div class="panel">'+(own.length?rows(own):'<div class="empty">'+(query?'未找到匹配的导入内容':'还没有导入的书')+btn('import','导入文档','light')+'</div>')+'</div>'+head('原创试听')+'<div class="panel">'+rows(sample)+'</div>'}
 function player(){
@@ -150,7 +150,7 @@ function close(){
  if(busy)return;
  if($('#show'))$('#show').pause();if(Speech.isPreview()){Speech.stop();previewing=-1}
  if(downloadURL){URL.revokeObjectURL(downloadURL);downloadURL=''}
- sheet='';$('#layer').innerHTML='';$('#root').inert=false;document.body.classList.remove('locked');focusBack?.focus?.({preventScroll:true});sync()
+ batch=[];sheet='';$('#layer').innerHTML='';$('#root').inert=false;document.body.classList.remove('locked');focusBack?.focus?.({preventScroll:true});sync()
 }
 function modal(kind){
  if(busy)return;
@@ -198,7 +198,51 @@ async function addBook(title,text,tag){
  let parsed=Drama.read(text);let b={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),title:title.trim().slice(0,120)||text.slice(0,22),tag,art:(books.length+2)%6,text,date:Date.now()};
  await op('put',b);hydrate(b);b.total=parsed.items.length;books.push(b);return b
 }
-async function importFiles(files){
+let batch=[];
+function arrange(files){
+ const fromShelf=!files;
+ batch=fromShelf?books.filter(b=>!b.demo).map(b=>({title:b.title,book:b})):
+ files.map(file=>({title:file.name.replace(/\.[^.]+$/,''),file}));
+ if(batch.length<2){notify('请先导入至少两篇内容');return}
+ batch.sort((a,b)=>a.title.localeCompare(b.title,'zh-CN',{numeric:true}));
+ sheet='merge';
+ openPanel('合成一本','<label>新书名<input id="volume" maxlength="120" placeholder="我的合集"></label>'+
+ '<p>按下方顺序连播，原书和进度保留。新书从头开始，重新分角。</p>'+
+ '<div class="actions">'+btn('allparts','全选','light')+btn('noneparts','清空选择','light')+'</div>'+
+ '<div id="parts">'+batch.map((p,i)=>'<div style="display:flex;align-items:center;gap:6px;padding:6px 0"><label style="display:flex;align-items:center;gap:8px;flex:1;min-width:0"><input style="width:20px;height:20px;flex:none" type="checkbox" value="'+i+'" '+(fromShelf?'':'checked')+'><span>'+esc(p.title)+'</span></label>'+btn('upPart:'+i,'↑','light','上移 '+p.title)+btn('downPart:'+i,'↓','light','下移 '+p.title)+'</div>').join('')+'</div>'+
+ '<p id="mergeInfo" role="status"></p><div class="actions">'+(fromShelf?'':btn('separate','分别导入全部文件','light'))+btn('combine','合成一本','solid')+'</div>')
+}
+async function combine(){
+ const selected=$$('#parts input:checked').map(el=>batch[+el.value]);
+ const info=$('#mergeInfo');
+ if(selected.length<2){info.textContent='请至少勾选两篇';return}
+ const title=$('#volume').value.trim()||'我的合集';
+ const chunks=[];let size=0;
+ busy=true;$('#parts').inert=true;
+ try{
+  for(const p of selected){
+   info.textContent='正在处理 '+p.title;
+   let text;
+   try{text=p.book?p.book.text:(await Reader.read(p.file)).text;Drama.read(text)}
+   catch(e){throw Error(p.title+' · '+e.message)}
+   const name=p.title.replace(/[\r\n“「『‘]/g,' ').trim().slice(0,66);
+   const heading=/^(?:第\s*[一二三四五六七八九十百千万零〇两\d]+\s*[章节回卷集篇讲]|chapter\s+\d+\b|序章|尾声)/i;
+   const first=text.trimStart().split('\n',1)[0].trim();
+   if(first.length>=90||!heading.test(first)){
+    const label=heading.test(name)?name:'第'+(chunks.length+1)+'篇 '+name;
+    text=label+'\n'+text
+   }
+   size+=text.length+(chunks.length?2:0);
+   if(size>3500000)throw Error('超过 350 万字符，请减少选中的篇数后分卷合并');
+   chunks.push(text)
+  }
+  const b=await addBook(title,chunks.join('\n\n'),'合集');
+  busy=false;close();query='';choose(b);gotoPage('player');notify('已合并 '+selected.length+' 篇，可在目录中切换')
+ }catch(e){info.textContent=e.message;report(e)}
+ finally{busy=false;if($('#parts'))$('#parts').inert=false}
+}
+async function importFiles(files,separate=false){
+ if(!busy&&!separate&&files.length>1)return arrange(files);
  if(!files.length||busy)return;busy=true;progress('导入文档','正在读取…');let errs=[],added=[];
  for(let file of files){
  const info=t=>$('#workMsg').textContent=t;info(file.name);
@@ -233,6 +277,16 @@ async function action(key){
  switch(a){
  case 'page':query='';gotoPage(v);break;
  case 'search':query='';gotoPage('library');$('#q').focus();break;
+ case 'mergeShelf':arrange();break;
+ case 'allparts':case 'noneparts':for(const el of $$('#parts input'))el.checked=a==='allparts';break;
+ case 'upPart':case 'downPart':{
+  const row=$('#parts input[value="'+n+'"]').parentNode.parentNode;
+  const up=a==='upPart',next=up?row.previousElementSibling:row.nextElementSibling;
+  if(next){if(up)next.before(row);else next.after(row);row.scrollIntoView({block:'nearest'})}
+  break
+ }
+ case 'combine':await combine();break;
+ case 'separate':{const files=batch.map(p=>p.file);close();await importFiles(files,true);break}
  case 'import':$('#files').click();break;
  case 'filemodel':$('#pack').click();break;
  case 'open':case 'listen':{let same=current===book;choose(book);gotoPage('player');if(a==='listen'||!same)toggle();break}
