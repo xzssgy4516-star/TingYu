@@ -1,0 +1,27 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  A10000000000000000000001 = {isa = PBXProject; attributes = {LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; }; buildConfigurationList = A10000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, Base, "zh-Hans"); mainGroup = A10000000000000000000003; productRefGroup = A10000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000005,);};
+  A10000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000006,A10000000000000000000007,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  A10000000000000000000003 = {isa = PBXGroup; children = (A10000000000000000000008,A10000000000000000000009,A10000000000000000000004,); sourceTree = "<group>";};
+  A10000000000000000000004 = {isa = PBXGroup; children = (A1000000000000000000000A,); name = Products; sourceTree = "<group>";};
+  A10000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = A1000000000000000000000B; buildPhases = (A1000000000000000000000C,A1000000000000000000000D,A1000000000000000000000E,); buildRules = (); dependencies = (); name = TingYu; productName = TingYu; productReference = A1000000000000000000000A; productType = "com.apple.product-type.application";};
+  A10000000000000000000006 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; CLANG_ENABLE_MODULES = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone";}; name = Debug;};
+  A10000000000000000000007 = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; CLANG_ENABLE_MODULES = YES; SWIFT_OPTIMIZATION_LEVEL = "-O";}; name = Release;};
+  A10000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TingYu.swift; sourceTree = "<group>";};
+  A10000000000000000000009 = {isa = PBXFileReference; lastKnownFileType = folder; path = www; sourceTree = "<group>";};
+  A1000000000000000000000A = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TingYu.app; sourceTree = BUILT_PRODUCTS_DIR;};
+  A1000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000F,A10000000000000000000010,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  A1000000000000000000000C = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000011,); runOnlyForDeploymentPostprocessing = 0;};
+  A1000000000000000000000D = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+  A1000000000000000000000E = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000012,); runOnlyForDeploymentPostprocessing = 0;};
+  A1000000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 3; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; MARKETING_VERSION = 2.1; PRODUCT_BUNDLE_IDENTIFIER = app.tingyu.personalreader; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1;}; name = Debug;};
+  A10000000000000000000010 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 3; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist; MARKETING_VERSION = 2.1; PRODUCT_BUNDLE_IDENTIFIER = app.tingyu.personalreader; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1;}; name = Release;};
+  A10000000000000000000011 = {isa = PBXBuildFile; fileRef = A10000000000000000000008;};
+  A10000000000000000000012 = {isa = PBXBuildFile; fileRef = A10000000000000000000009;};
+ };
+ rootObject = A10000000000000000000001;
+}
